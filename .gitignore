@@ -1,0 +1,13 @@
+# Compiled executables
+/main
+*.exe
+*.o
+
+# VS Code temporary files
+tempCodeRunnerFile.cpp
+
+# Generated product data
+example.txt
+
+# macOS system files
+.DS_Store
