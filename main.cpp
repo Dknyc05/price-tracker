@@ -78,10 +78,7 @@ void deleteProduct(std::unordered_map<std::string, float> &productList) {
         std::getline(std::cin, productName);
     } while (productName.empty());
 
-    std::unordered_map<std::string, float>::iterator key = productList.find(productName);
-
-    if (key != productList.end()) { // product is in the list so we can delete
-        productList.erase(key);
+    if (productList.erase(productName)) { // product is in the list so we can delete
         std::cout << "Product Deleted Successfully!" << std::endl;
     }
     else {
