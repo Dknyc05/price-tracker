@@ -1,9 +1,10 @@
 #include <iostream>
 #include <string>
-#include <limits>
 #include <unordered_map>
 #include <fstream>
 #include <sstream>
+#include <stdexcept>
+//#include <limits>
 
 
 const std::string STORAGE_FILENAME = "example.txt";
@@ -15,10 +16,10 @@ enum MenuOption {
     EXIT = 4
 };
 
-void clearBuffer() {
-    std::cin.clear(); // reset the error flag
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // clears the input buffer so there wont be an infinite error loop
-}
+// void clearBuffer() { i dont use cin anymore
+//     std::cin.clear(); // reset the error flag
+//     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // clears the input buffer so there wont be an infinite error loop
+// }
 void newLine() {
     std::cout << std::endl;
 }
@@ -34,20 +35,21 @@ void displayMenu() {
 void addProduct(std::unordered_map<std::string, float> &productList){
     std::string productName;
     float price;
-    clearBuffer();
+    std::string productPrice;
     std::cout << std::endl << "==== ADD PRODUCT ====" << std::endl;
     do {
         std::cout << "Product Name: ";
         std::getline(std::cin, productName);
     } while (productName.empty());
 
-    std::cout << "Product Price: ";
 
-    while (!(std::cin >> price) || price <= 0) {
-        std::cout << "PLEASE ENTER A VALID OPTION" << std::endl;
-        clearBuffer();
+    do {
         std::cout << "Product Price: ";
-    }
+        std::getline(std::cin, productPrice);
+        price = std::stof(productPrice);
+    } while (price <= 0);
+
+    std::cout << "PLEASE ENTER A VALID OPTION" << std::endl;
 
     std::unordered_map<std::string, float>::iterator key = productList.find(productName);
     if(key != productList.end()) { //updating price
@@ -83,7 +85,6 @@ void deleteProduct(std::unordered_map<std::string, float> &productList) {
 
     showProducts(productList);
     newLine();
-    clearBuffer();
 
     do {
         std::cout << "Which product would you like to delete: ";
@@ -159,19 +160,40 @@ void autoSave(const std::unordered_map<std::string, float> &productList) {
 }
 
 void run() {
+    std::string rawInput = "";
     int userInput = 0;
     std::unordered_map<std::string, float> productList;
     loadProducts(productList);
 
-    while (userInput != EXIT) {
+    do {
         displayMenu();
+        size_t charRead = 0;
+        int bufferInput = 0;
         std::cout << "Select an option: ";
-        if (!(std::cin >> userInput)) {
-            std::cout << "PLEASE ENTER A VALID OPTION" << std::endl;
-            clearBuffer();
-            newLine();
+        
+        if(!getline(std::cin, rawInput)){
+            std::cout << "Input ended or failed. Exiting program." << std::endl;
+            return;
+        }
+        
+        try {
+            if (rawInput.empty()) {
+                throw std::invalid_argument("USER INPUT CANNOT BE EMPTY");
+            }
+            bufferInput = std::stoi(rawInput, &charRead);
+            if (charRead != rawInput.size()) {
+                throw std::invalid_argument("USER INPUT CANNOT INCLUDE EXTRA CHARACTERS");
+            }
+        }
+        catch (const std::invalid_argument &err) {
+           std::cout <<  "PLEASE ENTER VALID INTEGER" << std::endl << std::endl;
+           continue;
+        }
+        catch (const std::out_of_range &err) {
+            std::cout << "THE NUMBER IS TOO LARGE OR TOO SMALL" << std::endl << std::endl;
             continue;
         }
+        userInput = bufferInput;
         switch (userInput) {
             case ADD_PRODUCT: {
                 addProduct(productList);
@@ -200,7 +222,7 @@ void run() {
 
         }
         std::cout << std::endl;
-    }
+    } while (userInput != EXIT);
 
 }
 
