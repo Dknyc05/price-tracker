@@ -2,6 +2,18 @@
 #include <string>
 #include <limits>
 #include <unordered_map>
+#include <fstream>
+#include <sstream>
+
+
+const std::string STORAGE_FILENAME = "example.txt";
+
+enum MenuOption {
+    ADD_PRODUCT = 1,
+    VIEW_PRODUCTS = 2,
+    DELETE_PRODUCT = 3,
+    EXIT = 4
+};
 
 void clearBuffer() {
     std::cin.clear(); // reset the error flag
@@ -87,16 +99,71 @@ void deleteProduct(std::unordered_map<std::string, float> &productList) {
     return;
 }
 
+bool saveProducts(const std::unordered_map<std::string, float> &productList) {
+    std::ofstream saveFile; // opens file if doesnt exist 
+    saveFile.open(STORAGE_FILENAME);
+    if (saveFile.is_open()) {
+        for(auto &product: productList) {
+            saveFile << product.first << "|" << product.second << "\n";
+            if (!saveFile) {
+                std::cout << "Error while writing to a file." << std::endl;
+                saveFile.close();
+                return false;
+            }
+        }
+        saveFile.close();
+        if (!saveFile) {
+            std::cerr << "File failed to close." << std::endl;
+            return false;
+        }
+    }
+    else {
+        std::cerr << "Could not open file";
+        return false;
+    }
+    return true;
+}
+
+void loadProducts(std::unordered_map<std::string, float> &productList) {
+    std::ifstream saveFile;
+    std::string line;
+    saveFile.open(STORAGE_FILENAME);
+    if (saveFile.is_open()) {
+        while (getline(saveFile, line)) { // grab line in file
+            std::string productName;
+            float price;
+            std::istringstream stream(line); // turn from a string back to a stream to use getline again
+            std::getline(stream, productName, '|'); // grab the product name from the stream
+            if (stream >> price) {
+                productList[productName] = price;
+            }
+            else {
+                std::cout << "Invalid product record: " << line << std::endl;
+            }
+        }
+        saveFile.close();
+    }
+    else {
+        std::cout << "Could not open file";
+    }
+}
+
+void autoSave(const std::unordered_map<std::string, float> &productList) {
+    bool didSave = saveProducts(productList);
+    if (didSave) {
+        std::cout << "Auto Save Successful!" << std::endl;
+    }
+    else {
+         std::cout << "Auto Save Unsuccessful!" << std::endl;
+    }
+}
+
 void run() {
     int userInput = 0;
     std::unordered_map<std::string, float> productList;
-    //  = {
-    //     {"Christmas Tree", 40},
-    //     {"Electric Scooter", 250},
-    //     {"TV", 200}
-    // };
+    loadProducts(productList);
 
-    while (userInput != 4) {
+    while (userInput != EXIT) {
         displayMenu();
         std::cout << "Select an option: ";
         if (!(std::cin >> userInput)) {
@@ -105,24 +172,25 @@ void run() {
             newLine();
             continue;
         }
-
         switch (userInput) {
-            case 1: {
+            case ADD_PRODUCT: {
                 addProduct(productList);
+                autoSave(productList);
                 break;
             }
-            case 2: {
+            case VIEW_PRODUCTS: {
                 newLine();
                 showProducts(productList);
                 break;
             }
-            case 3: {
+            case DELETE_PRODUCT: {
                 newLine();
                 deleteProduct(productList);
+                autoSave(productList);
                 break;
 
             }
-            case 4: {
+            case EXIT: {
                 return;
 
             }
@@ -132,7 +200,6 @@ void run() {
 
         }
         std::cout << std::endl;
-   
     }
 
 }
