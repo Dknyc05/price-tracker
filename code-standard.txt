@@ -1,0 +1,17 @@
+code standard
+
+Variable = camal case
+
+function = camal case
+
+
+Constant = all uppercase
+
+space = space after structure control (if, while, etc) + after closing parathesis /
+space = space after logical operators 
+no space = no space after unary or cast ([], ., *, ->)
+
+pointer = put the pointer on the variable it is attaches to 
+
+
+
